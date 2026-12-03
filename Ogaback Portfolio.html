@@ -1,0 +1,856 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ogaback Portfolio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: light studio page. Hero is a two-column split: intro and slip tray on the left, a 3D red spray gun on the right that fires project slips into the tray. */
+:root {
+  --bg: #f1f2f4;
+  --surface: #ffffff;
+  --fg: #101114;
+  --muted: #5d6068;
+  --line: rgba(16, 17, 20, .12);
+  --accent: #e5231b;
+  --btn-bg: #101114;
+  --btn-fg: #ffffff;
+  --btn2-bg: #e3e5e9;
+  --btn2-fg: #101114;
+  --gun-shadow: rgba(16, 17, 20, .26);
+  --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101114; --surface: #191b20; --fg: #f2f2ef; --muted: #9a9da6;
+    --line: rgba(255, 255, 255, .14); --btn-bg: #f2f2ef; --btn-fg: #101114;
+    --btn2-bg: #23262c; --btn2-fg: #f2f2ef; --gun-shadow: rgba(0, 0, 0, .55);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101114; --surface: #191b20; --fg: #f2f2ef; --muted: #9a9da6;
+  --line: rgba(255, 255, 255, .14); --btn-bg: #f2f2ef; --btn-fg: #101114;
+  --btn2-bg: #23262c; --btn2-fg: #f2f2ef; --gun-shadow: rgba(0, 0, 0, .55);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--display);
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 500;
+  overflow-x: hidden;
+}
+.wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button { font: inherit; color: inherit; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
+.logo { font-weight: 800; font-size: 1.3rem; letter-spacing: -.05em; text-decoration: none; color: var(--fg); }
+.nav { display: flex; gap: 26px; }
+.nav a { font-size: 13px; color: var(--fg); text-decoration: none; font-weight: 600; }
+.nav a:hover { color: var(--accent); }
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.icon-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
+.icon-btn svg { width: 18px; height: 18px; }
+#sound[aria-pressed="true"] .off { display: none; }
+#sound[aria-pressed="false"] .wave { display: none; }
+@media (max-width: 640px) { .nav { display: none; } }
+
+/* buttons */
+.btn { appearance: none; border: 0; cursor: pointer; border-radius: 10px; padding: 12px 18px; font-weight: 700; font-size: 14px; letter-spacing: -.01em; background: var(--btn2-bg); color: var(--btn2-fg); transition: transform .12s ease; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn.primary { background: var(--btn-bg); color: var(--btn-fg); }
+.btn.sm { padding: 9px 14px; font-size: 13px; }
+
+/* hero */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  grid-template-areas: "intro gun" "tray gun";
+  column-gap: clamp(16px, 4vw, 56px);
+  row-gap: 22px;
+  align-items: start;
+  padding-block: clamp(20px, 4vw, 48px) 56px;
+}
+.intro { grid-area: intro; min-width: 0; }
+.tray-wrap { grid-area: tray; min-width: 0; }
+.gun { grid-area: gun; position: relative; align-self: center; min-width: 0; }
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "gun" "tray"; }
+}
+.eyebrow { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+.eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: block; }
+h1 { font-size: clamp(2.5rem, 6vw, 5rem); line-height: .94; letter-spacing: -.055em; font-weight: 800; margin: 0 0 20px; text-wrap: balance; }
+h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; font-size: 1.1em; }
+.lede { max-width: 38ch; margin: 0 0 24px; color: var(--muted); font-size: 15px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.count { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+.label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+
+.gun canvas { width: 100%; height: clamp(250px, 40vw, 520px); display: block; touch-action: manipulation; cursor: grab; border-radius: 12px; }
+.gun canvas:active { cursor: grabbing; }
+.gun::after { content: ""; position: absolute; left: 20%; right: 6%; bottom: 3%; height: 7%; background: radial-gradient(closest-side, var(--gun-shadow), transparent); filter: blur(6px); pointer-events: none; z-index: 0; }
+.gun canvas { position: relative; z-index: 1; }
+.fallback { display: none; width: 100%; height: clamp(250px, 40vw, 520px); }
+.no-gl .fallback { display: block; }
+.no-gl canvas { display: none; }
+.hint { margin: 10px 0 0; text-align: right; font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.gun-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 10px; position: relative; z-index: 2; }
+.gun-foot .hint { margin: 0; }
+.swatches { display: flex; align-items: center; gap: 8px; }
+.sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bg); background: var(--s); cursor: pointer; padding: 0; box-shadow: 0 0 0 1px var(--line); transition: transform .12s ease; }
+.sw:hover { transform: scale(1.15); }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fg); }
+.confetti { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 70; }
+.slip.prize { box-shadow: 0 0 0 2px #fff, 0 0 26px rgba(255, 170, 30, .85), 0 8px 16px -6px rgba(0, 0, 0, .4); }
+kbd { font-family: var(--mono); background: var(--btn-bg); color: var(--btn-fg); border-radius: 4px; padding: 2px 6px; font-size: 10px; }
+
+/* slips */
+.tray { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-height: 210px; padding: 2px; }
+.slip { --c: #ff8a00; --ink: #111; --rot: 0deg; appearance: none; border: 0; cursor: pointer; background: var(--c); color: var(--ink); border-radius: 5px; padding: 7px 12px 6px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; transform: rotate(var(--rot)); box-shadow: 0 1px 0 rgba(0, 0, 0, .08), 0 7px 14px -7px rgba(0, 0, 0, .4); transition: transform .15s ease; }
+.slip:hover { transform: rotate(0deg) translateY(-3px) scale(1.04); }
+.slip-t { font-weight: 800; font-size: 13px; letter-spacing: .01em; text-transform: uppercase; line-height: 1.05; white-space: nowrap; }
+.slip-s { font-family: var(--mono); font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .72; white-space: nowrap; }
+.slip.l { padding: 11px 16px 10px; }
+.slip.l .slip-t { font-size: 17px; }
+.slip.edge { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .16), 0 7px 14px -7px rgba(0, 0, 0, .4); }
+.slip.land { animation: land .3s ease-out; }
+@keyframes land { 0% { transform: rotate(var(--rot)) scale(1.14); } 100% { transform: rotate(var(--rot)) scale(1); } }
+.slip.ghost { position: fixed; left: 0; top: 0; margin: 0; pointer-events: none; z-index: 60; transition: none; transform-origin: 50% 50%; will-change: transform, filter; }
+
+/* sections */
+section { padding-block: clamp(40px, 7vw, 80px); border-top: 1px solid var(--line); }
+h2 { font-size: clamp(1.9rem, 4.4vw, 3.2rem); letter-spacing: -.05em; line-height: 1; font-weight: 800; margin: 0 0 28px; text-wrap: balance; }
+h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.card-head { background: var(--c); color: var(--ink); padding: 22px 18px 18px; min-height: 120px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+.card-head b { font-size: 1.55rem; line-height: 1; letter-spacing: -.04em; text-transform: uppercase; font-weight: 800; }
+.card-head span { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .72; }
+.card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 14px; }
+.card-body p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tags li { font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; }
+
+.about { display: grid; gap: 32px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+@media (max-width: 780px) { .about { grid-template-columns: minmax(0, 1fr); } }
+.about p { margin: 0 0 14px; max-width: 58ch; font-size: 17px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); counter-reset: s; }
+.steps li { counter-increment: s; border-top: 3px solid var(--fg); padding-top: 14px; }
+.steps li::before { content: "0" counter(s); font-family: var(--mono); font-size: 12px; color: var(--accent); }
+.steps h3 { margin: 6px 0 6px; font-size: 1.35rem; letter-spacing: -.035em; }
+.steps p { margin: 0; color: var(--muted); font-size: 15px; }
+
+.contact { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: clamp(22px, 5vw, 48px); display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+.contact h2 { margin: 0; }
+.contact p { margin: 0; color: var(--muted); max-width: 46ch; }
+.mail { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mail code { font-family: var(--mono); font-size: 15px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; overflow-wrap: anywhere; }
+.copied { font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 6ch; }
+footer { padding-block: 28px 40px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* slip detail */
+.modal { position: fixed; inset: 0; z-index: 100; background: rgba(10, 10, 12, .55); display: grid; place-items: center; padding: 20px; }
+.modal[hidden] { display: none; }
+.modal-card { width: min(440px, 100%); background: var(--surface); color: var(--fg); border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .6); animation: pop .22s ease-out; }
+@keyframes pop { from { transform: translateY(12px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+.m-head { background: var(--c); color: var(--ink); padding: 26px 22px 20px; position: relative; }
+.m-head span { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.m-head h3 { margin: 6px 36px 0 0; font-size: 2rem; line-height: 1; letter-spacing: -.045em; text-transform: uppercase; font-weight: 800; }
+.m-close { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 8px; border: 0; background: rgba(0, 0, 0, .14); color: inherit; cursor: pointer; font-size: 18px; line-height: 1; }
+.m-body { padding: 18px 22px 24px; display: flex; flex-direction: column; gap: 14px; }
+.m-body p { margin: 0; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .slip, .btn { transition: none; }
+  .slip.land, .modal-card { animation: none; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#top" data-go="top">ogaback</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work" data-go="work">Work</a>
+      <a href="#about" data-go="about">About</a>
+      <a href="#process" data-go="process">Process</a>
+      <a href="#contact" data-go="contact">Contact</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" id="sound" type="button" aria-pressed="true" aria-label="Sound effects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch light and dark theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      </button>
+      <button class="btn primary sm" type="button" data-go="contact">Let's talk</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div class="intro">
+        <p class="eyebrow"><i></i> Portfolio · 2026</p>
+        <h1>Hi, I'm <em>Ogaback,</em> a full-stack builder with a curious mind.</h1>
+        <p class="lede">My work comes out of this gun. Pull the trigger and catch a slip, then click it to see what's inside.</p>
+        <div class="actions">
+          <button class="btn primary" id="spray" type="button">Spray my work</button>
+          <button class="btn" id="clean" type="button">Clean up</button>
+          <span class="count" id="count">0 slips sprayed</span>
+        </div>
+      </div>
+
+      <div class="gun" id="gun">
+        <canvas id="gl" tabindex="0" role="button" aria-label="Portfolio spray gun. Hold to spray slips."></canvas>
+        <svg class="fallback" viewBox="0 0 400 260" aria-hidden="true"><path d="M40 70h250l20 20v30h-70l-20 110h-70l15-110H40z" fill="#e5231b"/><text x="165" y="108" font-size="26" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial Black, Arial, sans-serif">PORTFOLIO</text></svg>
+        <div class="gun-foot">
+          <div class="swatches" id="swatches" role="group" aria-label="Gun color"></div>
+          <p class="hint">Hold the gun or <kbd>Space</kbd> to spray</p>
+        </div>
+      </div>
+
+      <div class="tray-wrap">
+        <p class="label">What came out · click a slip</p>
+        <div class="tray" id="tray"></div>
+      </div>
+    </div>
+  </main>
+
+  <section id="work">
+    <h2>Selected <em>work</em></h2>
+    <div class="grid" id="work-grid"></div>
+  </section>
+
+  <section id="about">
+    <h2>About <em>me</em></h2>
+    <div class="about">
+      <div>
+        <p>I build web products from the screen down to the database: React and Next.js on the front, NestJS or FastAPI behind them.</p>
+        <p>Lately most of my time goes into AI. Chat agents that answer customers, retrieval systems, and tools that read video and audio. I wrote my first RAG pipeline by hand before touching a framework, and I still like knowing what every layer does.</p>
+      </div>
+      <div class="chips" id="stack"></div>
+    </div>
+  </section>
+
+  <section id="process">
+    <h2>How I <em>work</em></h2>
+    <ol class="steps">
+      <li><h3>Listen</h3><p>I start from how the work is done today: who types what, where, and how often it breaks.</p></li>
+      <li><h3>Build small</h3><p>A working first version in days, so there is something real to react to.</p></li>
+      <li><h3>Add AI where it pays</h3><p>Agents, retrieval and automation only in the places where they save someone time.</p></li>
+    </ol>
+  </section>
+
+  <section id="contact">
+    <div class="contact">
+      <h2>Let's build <em>something.</em></h2>
+      <p>Tell me about the product, the team and the deadline. I'll reply with how I would start.</p>
+      <div class="mail">
+        <code id="email"></code>
+        <button class="btn sm" id="copy" type="button">Copy</button>
+        <span class="copied" id="copied" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <footer><span>© 2026 Ogaback</span><span>Built with a red plastic gun</span></footer>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="modal-card" id="m-card">
+    <div class="m-head">
+      <span id="m-kind"></span>
+      <h3 id="m-title"></h3>
+      <button class="m-close" id="m-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="m-body">
+      <p id="m-desc"></p>
+      <ul class="tags" id="m-tags"></ul>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Edit your content here ---------- */
+  var CONFIG = { email: "hello@example.com" };
+
+  var SLIPS = [
+    { id: "chat", kind: "project", title: "AI Chat Manager", sub: "Project 01", c: "#ff8a00", ink: "#111", l: 1,
+      desc: "A CRM that answers customers in Telegram and Instagram on its own. You create AI agents, and every lead lands in one pipeline.",
+      tags: ["AI agents", "Telegram", "Instagram", "CRM"] },
+    { id: "video", kind: "project", title: "Video Analyzer", sub: "Project 02", c: "linear-gradient(135deg,#6a4dff,#2b7bff)", ink: "#fff",
+      desc: "Paste a link and get the video, the audio, the name of the song, a transcript and an AI summary.",
+      tags: ["FastAPI", "Next.js", "Transcripts"] },
+    { id: "pose", kind: "project", title: "Pose Camera", sub: "Concept", c: "#ff4fa0", ink: "#111",
+      desc: "A mobile camera with ready-made poses. The AI shows a pose and guides you until you match it, then takes the photo.",
+      tags: ["Mobile", "AI", "Concept"] },
+    { id: "pin", kind: "project", title: "Pinterest Clone", sub: "Project 03", c: "#b6f000", ink: "#111",
+      desc: "A Pinterest-style board built from scratch, with its own SQL schema, folder structure and API.",
+      tags: ["SQL", "REST API", "Next.js"] },
+    { id: "rag", kind: "project", title: "RAG by hand", sub: "Experiment", c: "#17181c", ink: "#fff", l: 1,
+      desc: "Retrieval-augmented generation written without a framework, using multilingual MiniLM embeddings. Now compared against LangChain.",
+      tags: ["RAG", "HuggingFace", "LangChain"] },
+    { id: "soft", kind: "project", title: "Soft CRM UI", sub: "Design system", c: "#ffffff", ink: "#111", edge: 1,
+      desc: "A soft monochrome design system with light and dark themes, in Uzbek, Russian and English.",
+      tags: ["Design system", "i18n", "Tailwind"] },
+
+    { id: "react", kind: "skill", title: "React", sub: "Frontend", c: "#19c3ff", ink: "#111", desc: "My main tool for building interfaces.", tags: ["Frontend"] },
+    { id: "next", kind: "skill", title: "Next.js", sub: "Framework", c: "#17181c", ink: "#fff", desc: "Pages, routing and server rendering for most of my products.", tags: ["Frontend", "Fullstack"] },
+    { id: "tw", kind: "skill", title: "Tailwind CSS", sub: "Styling", c: "#19c37d", ink: "#111", desc: "Fast, consistent styling with shadcn/ui on top.", tags: ["CSS"] },
+    { id: "nest", kind: "skill", title: "NestJS", sub: "Backend", c: "#ff4fa0", ink: "#111", desc: "Structured TypeScript backends with Sequelize for data.", tags: ["Backend", "TypeScript"] },
+    { id: "fast", kind: "skill", title: "FastAPI", sub: "Backend", c: "#ffc21a", ink: "#111", desc: "Python services for AI and media work.", tags: ["Python", "Backend"] },
+    { id: "ai", kind: "fact", title: "AI engineer", sub: "In progress", c: "#b6f000", ink: "#111", l: 1,
+      desc: "I'm early in the move from web developer to AI engineer, and I learn fastest by shipping small things.", tags: ["Learning in public"] },
+    { id: "tan", kind: "skill", title: "TanStack", sub: "Query · Table", c: "#ff8a00", ink: "#111", desc: "Data fetching and tables for dashboards.", tags: ["Frontend"] },
+    { id: "rech", kind: "skill", title: "Recharts", sub: "Charts", c: "#7b5cff", ink: "#fff", desc: "Charts for income, expense and usage dashboards.", tags: ["Data"] },
+    { id: "r2", kind: "skill", title: "Cloudflare R2", sub: "Storage", c: "#ffffff", ink: "#111", edge: 1, desc: "File storage for uploads and media.", tags: ["Infra"] },
+    { id: "amo", kind: "skill", title: "amoCRM", sub: "Integration", c: "#2b7bff", ink: "#fff", desc: "Connecting products to the CRM that sales teams already use.", tags: ["Integration"] },
+    { id: "lc", kind: "skill", title: "LangChain", sub: "AI", c: "#19c37d", ink: "#111", desc: "Trying it next to my hand-written retrieval code.", tags: ["AI"] },
+    { id: "lang", kind: "fact", title: "3 languages", sub: "uz · ru · en", c: "#ffc21a", ink: "#111", l: 1, desc: "Interfaces that switch between Uzbek, Russian and English.", tags: ["i18n"] },
+    { id: "ts", kind: "skill", title: "TypeScript", sub: "Language", c: "#2b7bff", ink: "#fff", desc: "Types on both sides of the API.", tags: ["Language"] },
+    { id: "shad", kind: "skill", title: "shadcn/ui", sub: "Components", c: "#ffffff", ink: "#111", edge: 1, desc: "Accessible components I restyle for each product.", tags: ["UI"] },
+    { id: "lead", kind: "fact", title: "Talk", sub: "Open to work", c: "#ff8a00", ink: "#111", desc: "Open to product and AI engineering roles. Use the contact section below.", tags: ["Hiring"] }
+  ];
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (s) { return document.querySelector(s); };
+  var tray = $("#tray"), counter = $("#count"), canvas = $("#gl"), gunCell = $("#gun");
+  var MAX_SLIPS = 48, sprayed = 0, cursor = 0;
+
+  /* ---------- slips ---------- */
+  function nextSlip() {
+    if (cursor < SLIPS.length) return SLIPS[cursor++];
+    cursor++;
+    return SLIPS[Math.floor(Math.random() * SLIPS.length)];
+  }
+  function makeSlip(d) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "slip" + (d.l ? " l" : "") + (d.edge ? " edge" : "");
+    b.style.setProperty("--c", d.c);
+    b.style.setProperty("--ink", d.ink);
+    b.style.setProperty("--rot", ((Math.random() * 4.4) - 2.2).toFixed(2) + "deg");
+    b.dataset.id = d.id;
+    var t = document.createElement("span"); t.className = "slip-t"; t.textContent = d.title;
+    var s = document.createElement("span"); s.className = "slip-s"; s.textContent = d.sub;
+    b.appendChild(t); b.appendChild(s);
+    return b;
+  }
+  function updateCount() {
+    var next = (Math.floor(sprayed / 100) + 1) * 100;
+    counter.textContent = sprayed + (sprayed === 1 ? " slip sprayed" : " slips sprayed") + " · prize at " + next;
+  }
+  function trim() { while (tray.children.length > MAX_SLIPS) tray.removeChild(tray.firstChild); }
+
+  function fly(el, from, to) {
+    var w = el.offsetWidth, h = el.offsetHeight;
+    var ghost = el.cloneNode(true);
+    ghost.removeAttribute("data-id");
+    ghost.tabIndex = -1;
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.classList.add("ghost");
+    ghost.style.visibility = "visible";
+    ghost.style.width = w + "px";
+    ghost.style.height = h + "px";
+    document.body.appendChild(ghost);
+
+    var tx = to.left + to.width / 2, ty = to.top + to.height / 2;
+    var dur = 650 + Math.random() * 280;
+    var arc = 70 + Math.random() * 120;
+    var spin = (Math.random() < .5 ? -1 : 1) * (200 + Math.random() * 360);
+    var rot1 = parseFloat(el.style.getPropertyValue("--rot")) || 0;
+    var N = 18, frames = [];
+    for (var i = 0; i <= N; i++) {
+      var t = i / N, e = 1 - Math.pow(1 - t, 2.4);
+      var x = from.x + (tx - from.x) * e;
+      var y = from.y + (ty - from.y) * e - Math.sin(Math.PI * e) * arc;
+      var r = rot1 + spin * (1 - e);
+      var sc = .35 + .65 * Math.min(1, e * 2.2);
+      var blur = t < .5 ? (1 - t * 2) * 5 : 0;
+      frames.push({
+        transform: "translate(" + (x - w / 2).toFixed(1) + "px," + (y - h / 2).toFixed(1) + "px) rotate(" + r.toFixed(1) + "deg) scale(" + sc.toFixed(3) + ")",
+        filter: "blur(" + blur.toFixed(2) + "px)",
+        offset: t
+      });
+    }
+    var a = ghost.animate(frames, { duration: dur, easing: "linear", fill: "both" });
+    a.onfinish = function () {
+      ghost.remove();
+      if (el.isConnected) { el.style.visibility = "visible"; el.classList.add("land"); }
+    };
+  }
+
+  /* ---------- sound: synthesized pop + paper whoosh, starts after the first tap or key ---------- */
+  var actx = null, master = null, noiseBuf = null, soundOn = true;
+  function unlock() {
+    if (!actx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        actx = new AC();
+        var comp = actx.createDynamicsCompressor();
+        master = actx.createGain(); master.gain.value = .55;
+        master.connect(comp); comp.connect(actx.destination);
+        var len = Math.floor(actx.sampleRate * .3);
+        noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      } catch (e) { actx = null; return; }
+    }
+    if (actx.state === "suspended") actx.resume();
+  }
+  function sfx() {
+    if (!actx || !soundOn || actx.state !== "running") return;
+    var t = actx.currentTime, v = .85 + Math.random() * .3;
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(480 * v, t);
+    o.frequency.exponentialRampToValueAtTime(110 * v, t + .09);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(.5, t + .005);
+    g.gain.exponentialRampToValueAtTime(.0001, t + .12);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + .13);
+    var n = actx.createBufferSource(); n.buffer = noiseBuf; n.playbackRate.value = v;
+    var f = actx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = .9;
+    f.frequency.setValueAtTime(3200 * v, t);
+    f.frequency.exponentialRampToValueAtTime(900 * v, t + .22);
+    var ng = actx.createGain();
+    ng.gain.setValueAtTime(.0001, t);
+    ng.gain.exponentialRampToValueAtTime(.35, t + .02);
+    ng.gain.exponentialRampToValueAtTime(.0001, t + .24);
+    n.connect(f); f.connect(ng); ng.connect(master); n.start(t); n.stop(t + .26);
+  }
+  window.addEventListener("pointerdown", unlock, true);
+  window.addEventListener("keydown", unlock, true);
+
+  function chime() {
+    if (!actx || !soundOn || actx.state !== "running") return;
+    [660, 880, 1320].forEach(function (f, i) {
+      var t = actx.currentTime + i * .09;
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.35, t + .01);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .35);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + .36);
+    });
+  }
+
+  /* ---------- confetti: every 100th slip ---------- */
+  var prize = null, cvs = null, cx = null, parts = [], raf = 0;
+  var CONF = ["#ff8a00", "#ffc21a", "#2b7bff", "#7b5cff", "#ff4fa0", "#b6f000", "#19c37d", "#19c3ff", "#e5231b"];
+  function confetti() {
+    if (reduce) return;
+    if (!cvs) {
+      cvs = document.createElement("canvas");
+      cvs.className = "confetti"; cvs.setAttribute("aria-hidden", "true");
+      document.body.appendChild(cvs); cx = cvs.getContext("2d");
+    }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.floor(window.innerWidth * dpr); cvs.height = Math.floor(window.innerHeight * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var m = muzzle();
+    for (var i = 0; i < 170; i++) {
+      var a = -Math.PI * Math.random(), sp = 5 + Math.random() * 11;
+      parts.push({ x: m.x, y: m.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, w: 6 + Math.random() * 7, h: 3 + Math.random() * 4,
+        r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, c: CONF[i % CONF.length] });
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function tick() {
+    cx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.vy += .28; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if (p.y > window.innerHeight + 30) { parts.splice(i, 1); continue; }
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+    }
+    raf = parts.length ? requestAnimationFrame(tick) : 0;
+  }
+
+  function place(d, extra) {
+    var el = makeSlip(d);
+    if (extra) el.classList.add(extra);
+    tray.appendChild(el);
+    trim();
+    if (!reduce) {
+      el.style.visibility = "hidden";
+      var to = el.getBoundingClientRect();
+      fly(el, muzzle(), to);
+    }
+    return el;
+  }
+  function celebrate(n) {
+    prize = { id: "prize", kind: "prize", title: n + " slips!", sub: "Trigger finger unlocked", l: 1,
+      c: "linear-gradient(135deg,#ffd84a,#ff8a00 55%,#ff4fa0)", ink: "#111", tags: ["Milestone"],
+      desc: "You sprayed " + n + " slips. Thanks for playing around. If you like what came out, the contact section is right below." };
+    place(prize, "prize");
+    confetti();
+    chime();
+  }
+
+  var kick = 0;
+  function spray() {
+    place(nextSlip());
+    sprayed++; updateCount();
+    kick = 1;
+    sfx();
+    if (sprayed % 100 === 0) { var n = sprayed; setTimeout(function () { celebrate(n); }, 380); }
+  }
+  function burst(n) { for (var i = 0; i < n; i++) setTimeout(spray, i * 75); }
+
+  /* the tray starts empty; the gun fires the first slips by itself shortly after load */
+  updateCount();
+  setTimeout(function () { burst(14); }, 900);
+
+  /* ---------- 3D gun ---------- */
+  var gl = { ok: false }, renderer, scene, camera, gun, muzzleObj, labelMats = [];
+  var px = 0, py = 0, ry = .5, rx = .22;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd9a89a, .5));
+    var key = new THREE.DirectionalLight(0xffffff, .7); key.position.set(-4, 6, 8); scene.add(key);
+    var rim = new THREE.DirectionalLight(0xffe2d2, .3); rim.position.set(6, 2, -4); scene.add(rim);
+
+    var red = new THREE.MeshStandardMaterial({ color: 0xc8160f, roughness: .42, metalness: .04 });
+    var dark = new THREE.MeshStandardMaterial({ color: 0x17171b, roughness: .55 });
+    var deep = new THREE.MeshStandardMaterial({ color: 0x9a0f0a, roughness: .5 });
+
+    var gray = new THREE.MeshStandardMaterial({ color: 0x8c9098, roughness: .35, metalness: .25 });
+    var groove = new THREE.MeshStandardMaterial({ color: 0x4a0b08, roughness: .7 });
+    var white = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: .5 });
+
+    var D = 1.2, BT = .16, ZF = D / 2 + BT;
+
+    /* rounded rectangle slab: final size is w+2*bev by h+2*bev by d+2*bev */
+    function slab(w, h, d, r, mat, bev) {
+      var s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+      r = Math.min(r, w / 2, h / 2);
+      s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+      bev = bev || 0;
+      var g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 6 });
+      g.translate(0, 0, -d / 2);
+      return new THREE.Mesh(g, mat);
+    }
+    function box(w, h, d, mat) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); }
+    function cyl(r, len, mat, seg) {
+      var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg || 24), mat);
+      m.rotation.x = Math.PI / 2; return m;
+    }
+
+    /* main body: rounded profile with a slanted grip */
+    var sh = new THREE.Shape();
+    sh.moveTo(-3.0, 1.5);
+    sh.lineTo(2.7, 1.5);
+    sh.quadraticCurveTo(3.3, 1.5, 3.3, .95);
+    sh.lineTo(3.3, .3);
+    sh.lineTo(3.95, -2.75);
+    sh.quadraticCurveTo(4.0, -3.1, 3.65, -3.1);
+    sh.lineTo(2.55, -3.1);
+    sh.quadraticCurveTo(2.2, -3.1, 2.12, -2.75);
+    sh.lineTo(1.1, .1);
+    sh.quadraticCurveTo(1.05, 0, .9, 0);
+    sh.lineTo(-3.0, 0);
+    sh.quadraticCurveTo(-3.2, 0, -3.2, .2);
+    sh.lineTo(-3.2, 1.3);
+    sh.quadraticCurveTo(-3.2, 1.5, -3.0, 1.5);
+    var geo = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: true, bevelThickness: BT, bevelSize: BT, bevelSegments: 4, curveSegments: 10 });
+    geo.translate(0, 0, -D / 2);
+
+    gun = new THREE.Group();
+    var inner = new THREE.Group();
+    inner.position.set(-.33, .45, 0);
+    gun.add(inner);
+    function add(m, x, y, z) { m.position.set(x, y, z || 0); inner.add(m); return m; }
+    add(new THREE.Mesh(geo, red), 0, 0, 0);
+
+    /* top slide with serrations, ejection slot and sights */
+    add(slab(5.0, .34, 1.0, .1, deep, .04), -.35, 1.83, 0);
+    for (var i = 0; i < 5; i++) add(box(.07, .36, 1.14, groove), 1.2 + i * .17, 1.83, 0);
+    add(box(1.2, .03, .36, dark), -.9, 2.06, 0);
+    add(slab(.26, .3, .2, .04, dark, 0), -2.75, 2.2, 0);
+    add(box(.1, .04, .1, white), -2.75, 2.37, 0);
+    add(box(.3, .26, .18, dark), 1.95, 2.17, .24);
+    add(box(.3, .26, .18, dark), 1.95, 2.17, -.24);
+
+    /* muzzle: metal frame around a dark slot, plus side vents */
+    add(box(.18, 1.1, 1.0, gray), -3.45, .75, 0);
+    add(box(.16, .72, .62, dark), -3.47, .75, 0);
+    var mz = muzzleObj = new THREE.Object3D();
+    mz.position.set(-3.75, .75, 0);
+    inner.add(mz);
+
+    /* trigger guard, trigger and heel plate */
+    var guard = new THREE.Mesh(new THREE.TorusGeometry(.62, .11, 12, 32, Math.PI), deep);
+    guard.rotation.z = Math.PI; add(guard, .35, -.1, 0);
+    var ts = new THREE.Shape();
+    ts.moveTo(0, 0); ts.lineTo(.2, 0); ts.quadraticCurveTo(.3, -.35, .18, -.55);
+    ts.lineTo(-.02, -.5); ts.quadraticCurveTo(0, -.25, 0, 0);
+    var tg = new THREE.ExtrudeGeometry(ts, { depth: .26, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 2 });
+    tg.translate(0, 0, -.13);
+    add(new THREE.Mesh(tg, dark), .42, -.06, 0);
+    add(slab(1.8, .16, 1.5, .06, dark, .03), 3.03, -3.22, 0);
+
+    /* rear wheel, passing through the body */
+    add(cyl(.42, D + 2 * BT + .1, dark, 32), 2.6, .75, 0);
+
+    function side(sd) {
+      var z = function (o) { return sd * (ZF + o); };
+      /* label plate and white pinstripes */
+      add(slab(4.5, .86, .03, .1, deep, 0), -.2, .75, z(.015));
+      add(box(5.4, .035, .02, white), .05, 1.36, z(.01));
+      add(box(5.4, .035, .02, white), .05, .14, z(.01));
+      var lm = new THREE.MeshStandardMaterial({ transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 });
+      var lp = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 1.025), lm);
+      lp.position.set(-.2, .75, z(.04));
+      if (sd < 0) lp.rotation.y = Math.PI;
+      inner.add(lp); labelMats.push(lm);
+      /* vents near the muzzle */
+      for (var v = 0; v < 3; v++) add(box(.06, .62, .03, dark), -3.0 + v * .14, .75, z(.005));
+      /* screws */
+      [[-2.75, 1.3], [-2.75, .2], [3.1, 1.3], [3.1, .2]].forEach(function (p) { add(cyl(.07, .05, gray, 12), p[0], p[1], z(.02)); });
+      /* wheel ring and hub */
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(.42, .04, 8, 32), gray);
+      add(ring, 2.6, .75, z(.05));
+      add(cyl(.15, .05, gray, 16), 2.6, .75, z(.06));
+      /* grip panel with ridges, tilted along the grip */
+      var gg = new THREE.Group(); gg.position.set(2.2, .05, 0); gg.rotation.z = .29; inner.add(gg);
+      var plate = slab(1.35, 2.3, .03, .12, deep, 0); plate.position.set(0, -1.55, z(.015)); gg.add(plate);
+      for (var k = 0; k < 9; k++) {
+        var rd = box(1.2, .05, .03, groove); rd.position.set(0, -.6 - k * .22, z(.03)); gg.add(rd);
+      }
+    }
+    side(1); side(-1);
+
+    scene.add(gun);
+    gl.ok = true;
+
+    var fontReady = Promise.race([
+      document.fonts && document.fonts.load('800 128px "Bricolage Grotesque"'),
+      new Promise(function (r) { setTimeout(r, 1500); })
+    ]).catch(function () {});
+    fontReady.then(function () {
+      var c = document.createElement("canvas"); c.width = 1024; c.height = 256;
+      var g = c.getContext("2d");
+      g.font = '800 132px "Bricolage Grotesque", "Arial Black", Arial, sans-serif';
+      g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff";
+      if ("letterSpacing" in g) g.letterSpacing = "6px";
+      g.fillText("PORTFOLIO", 512, 140);
+      var tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+      labelMats.forEach(function (m) { m.map = tex; m.needsUpdate = true; });
+    });
+  } catch (err) {
+    gl.ok = false;
+    document.documentElement.classList.add("no-gl");
+    gunCell.classList.add("no-gl");
+  }
+
+  function resize() {
+    if (!gl.ok) return;
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    var t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    var d = Math.max(9.0 / (2 * t * camera.aspect), 7.4 / (2 * t));
+    camera.position.set(0, 0, d);
+    camera.updateProjectionMatrix();
+  }
+  if (gl.ok) {
+    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
+    window.addEventListener("resize", resize);
+    resize();
+  }
+
+  var _v = gl.ok ? new THREE.Vector3() : null;
+  function muzzle() {
+    if (!gl.ok) {
+      var r0 = gunCell.getBoundingClientRect();
+      return { x: r0.left + r0.width * .22, y: r0.top + r0.height * .45 };
+    }
+    gun.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+    muzzleObj.getWorldPosition(_v);
+    _v.project(camera);
+    var r = canvas.getBoundingClientRect();
+    return { x: r.left + (_v.x + 1) / 2 * r.width, y: r.top + (1 - _v.y) / 2 * r.height };
+  }
+
+  window.addEventListener("pointermove", function (e) {
+    px = (e.clientX / window.innerWidth - .5) * 2;
+    py = (e.clientY / window.innerHeight - .5) * 2;
+  }, { passive: true });
+
+  if (gl.ok) {
+    var last = performance.now();
+    (function loop(now) {
+      var dt = Math.min(.05, (now - last) / 1000); last = now;
+      var tt = now / 1000;
+      var tRy = .5 + px * .28, tRx = .22 + py * .14;
+      ry += (tRy - ry) * Math.min(1, dt * 5);
+      rx += (tRx - rx) * Math.min(1, dt * 5);
+      kick *= Math.pow(.0008, dt);
+      var bob = reduce ? 0 : Math.sin(tt * 1.3) * .08;
+      gun.rotation.order = "YXZ";
+      gun.rotation.y = ry; gun.rotation.x = rx;
+      gun.rotation.z = (reduce ? 0 : Math.sin(tt * .9) * .02) - kick * .16;
+      gun.position.set(kick * .4, bob, 0);
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    })(last);
+  }
+
+  /* ---------- firing: hold the gun or Space ---------- */
+  var timer = null;
+  function startFire() { if (timer) return; spray(); timer = setInterval(spray, 95); }
+  function stopFire() { if (timer) { clearInterval(timer); timer = null; } }
+  canvas.addEventListener("pointerdown", function (e) { startFire(); try { canvas.setPointerCapture(e.pointerId); } catch (x) {} });
+  canvas.addEventListener("pointerup", stopFire);
+  canvas.addEventListener("pointercancel", stopFire);
+  window.addEventListener("blur", stopFire);
+  function typing() {
+    var a = document.activeElement;
+    return !$("#modal").hidden || (a && a !== canvas && /^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  }
+  window.addEventListener("keydown", function (e) {
+    if ((e.code === "Space" || (e.key === "Enter" && document.activeElement === canvas)) && !typing()) {
+      e.preventDefault();
+      if (!e.repeat) startFire();
+    }
+  });
+  window.addEventListener("keyup", function (e) { if (e.code === "Space" || e.key === "Enter") stopFire(); });
+
+  $("#spray").addEventListener("click", function () { burst(20); });
+  $("#clean").addEventListener("click", function () { tray.textContent = ""; sprayed = 0; updateCount(); });
+  $("#sound").addEventListener("click", function () {
+    soundOn = !soundOn;
+    this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    if (soundOn) unlock();
+  });
+
+  /* ---------- gun colors ---------- */
+  var GUNS = [
+    { n: "Red", c: "#c8160f", s: "#d71a12" }, { n: "Blue", c: "#1f4fd8", s: "#1f4fd8", k: .7 },
+    { n: "Black", c: "#2a2a31", s: "#2a2a31", k: .45 }, { n: "Pink", c: "#e0267f", s: "#e0267f", k: .72 },
+    { n: "Gold", c: "#e8a200", s: "#e8a200", light: 1, k: .78 }, { n: "White", c: "#eceef2", s: "#eceef2", light: 1, k: .8 }
+  ];
+  function setGunColor(g) {
+    if (gl.ok) {
+      red.color.set(g.c).multiplyScalar(g.k || 1);
+      deep.color.copy(red.color).multiplyScalar(.72);
+      groove.color.copy(red.color).multiplyScalar(.32);
+      labelMats.forEach(function (m) { m.color.set(g.light ? 0x15151a : 0xffffff); });
+    } else {
+      var p = document.querySelector(".fallback path"); if (p) p.setAttribute("fill", g.c);
+    }
+  }
+  var swBox = $("#swatches");
+  GUNS.forEach(function (g, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "sw"; b.style.setProperty("--s", g.s);
+    b.setAttribute("aria-label", g.n + " gun"); b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.addEventListener("click", function () {
+      swBox.querySelectorAll(".sw").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      setGunColor(g);
+    });
+    swBox.appendChild(b);
+  });
+
+  /* ---------- slip detail ---------- */
+  var modal = $("#modal"), lastFocus = null;
+  function byId(id) { return id === "prize" ? prize : SLIPS.filter(function (s) { return s.id === id; })[0]; }
+  function openSlip(d, from) {
+    lastFocus = from || null;
+    $("#m-card").style.setProperty("--c", d.c);
+    $("#m-card").style.setProperty("--ink", d.ink);
+    $("#m-kind").textContent = d.sub + " · " + d.kind;
+    $("#m-title").textContent = d.title;
+    $("#m-desc").textContent = d.desc;
+    var ul = $("#m-tags"); ul.textContent = "";
+    d.tags.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    modal.hidden = false;
+    $("#m-close").focus();
+  }
+  function closeSlip() { modal.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  tray.addEventListener("click", function (e) {
+    var b = e.target.closest(".slip");
+    if (b && !b.classList.contains("ghost")) { var d = byId(b.dataset.id); if (d) openSlip(d, b); }
+  });
+  $("#m-close").addEventListener("click", closeSlip);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeSlip(); });
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeSlip(); });
+
+  /* ---------- sections ---------- */
+  var grid = $("#work-grid");
+  SLIPS.filter(function (s) { return s.kind === "project"; }).forEach(function (d) {
+    var c = document.createElement("article"); c.className = "card";
+    c.innerHTML = '<div class="card-head"><span></span><b></b></div><div class="card-body"><p></p><ul class="tags"></ul></div>';
+    c.querySelector(".card-head").style.setProperty("--c", d.c);
+    c.querySelector(".card-head").style.setProperty("--ink", d.ink);
+    c.querySelector(".card-head span").textContent = d.sub;
+    c.querySelector(".card-head b").textContent = d.title;
+    c.querySelector("p").textContent = d.desc;
+    var ul = c.querySelector(".tags");
+    d.tags.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    grid.appendChild(c);
+  });
+  var stack = $("#stack");
+  SLIPS.filter(function (s) { return s.kind === "skill"; }).forEach(function (d) {
+    var b = makeSlip(d); b.style.setProperty("--rot", "0deg");
+    b.addEventListener("click", function () { openSlip(d, b); });
+    stack.appendChild(b);
+  });
+
+  /* ---------- nav, theme, contact ---------- */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-go]");
+    if (!a) return;
+    e.preventDefault();
+    var t = document.getElementById(a.getAttribute("data-go"));
+    if (t) t.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  });
+  $("#theme").addEventListener("click", function () {
+    var root = document.documentElement;
+    var dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+  });
+  $("#email").textContent = CONFIG.email;
+  $("#copy").addEventListener("click", function () {
+    var done = function (ok) { $("#copied").textContent = ok ? "Copied" : "Select and copy"; setTimeout(function () { $("#copied").textContent = ""; }, 1800); };
+    try {
+      navigator.clipboard.writeText(CONFIG.email).then(function () { done(true); }, function () {
+        var r = document.createRange(); r.selectNodeContents($("#email")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); done(false);
+      });
+    } catch (x) { done(false); }
+  });
+})();
+</script>
+
+</body></html>
